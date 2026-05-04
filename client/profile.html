@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - AIgraphia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #11012e;
+            --paper: #f8f5ef;
+            --teal: #1a8c7a;
+            --teal-light: #e6f5f2;
+            --muted: #6b6b7b;
+            --border: rgba(13,13,18,0.1);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        nav {
+            background: white;
+            padding: 1rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            text-decoration: none;
+            color: var(--ink);
+        }
+        .nav-logo span { color: var(--teal); }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1.2rem;
+            border-radius: 100px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .logout-btn:hover {
+            border-color: var(--ink);
+            background: var(--ink);
+            color: white;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(13,13,18,0.04);
+            animation: fadeUp 0.8s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform: translateY(30px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--ink);
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 4px var(--teal-light);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1.1rem;
+            border-radius: 100px;
+            border: none;
+            background: var(--ink);
+            color: white;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--teal);
+            transform: translateY(-2px);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 2rem;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .back-link:hover { color: var(--ink); }
+
+        #messageEl {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            text-align: center;
+            min-height: 1.2rem;
+        }
+
+        .success { color: var(--teal); font-weight: 600; }
+        .error { color: #e8604a; font-weight: 600; }
+
+        @media (max-width: 600px) {
+            nav { padding: 1rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="dashboard.html" class="nav-logo">AI<span>graphia</span></a>
+        <div class="user-menu">
+            <button class="logout-btn" id="logoutBtn">Log out</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="profile-card">
+            <h1>User Profile</h1>
+            <p class="subtitle">Manage your account information and security.</p>
+
+            <form id="profileForm">
+                <div class="input-group">
+                    <label for="username">Full Name</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">New Password</label>
+                    <input type="password" id="password" placeholder="Leave blank to keep current">
+                </div>
+                
+                <div id="messageEl"></div>
+                
+                <button type="submit" class="btn-primary" id="saveBtn">Update Profile</button>
+            </form>
+            
+            <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/profile.js"></script>
+    <script>
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

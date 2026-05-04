@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIgraphia — Dysgraphia Detection Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #11012e;
+    --paper: #f8f5ef;
+    --cream: #f0ebe0;
+    --teal: #ff018f;
+    --teal-light: #e6f5f2;
+    --teal-mid: #2dbda6;
+    --coral: #ff018f;
+    --coral-light: #fdf0ed;
+    --gold: #c49a2e;
+    --gold-light: #fdf6e3;
+    --purple: #5b4fcf;
+    --purple-light: #efedfc;
+    --muted: #6b6b7b;
+    --border: rgba(13,13,18,0.1);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--teal);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: multiply;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--teal);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s, border-color 0.3s;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 4rem;
+    background: rgba(248,245,239,0.8);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--teal); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta {
+    background: var(--ink);
+    color: var(--paper) !important;
+    padding: 0.6rem 1.4rem;
+    border-radius: 100px;
+    transition: background 0.2s, transform 0.15s !important;
+  }
+  .nav-cta:hover { background: var(--teal) !important; transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #d4f0eb 0%, transparent 65%),
+                radial-gradient(ellipse 50% 40% at 90% 80%, #fde8e3 0%, transparent 60%),
+                radial-gradient(ellipse 40% 30% at 10% 70%, #f0edfc 0%, transparent 55%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--teal-light);
+    border: 1px solid rgba(26,140,122,0.25);
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.45rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%,100% { opacity:1; transform: scale(1); }
+    50% { opacity:0.5; transform: scale(0.7); }
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-align: center;
+    color: var(--ink);
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-title .ai { color: var(--teal); display: inline-block; position: relative; }
+  .hero-title .ai::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; left: 0; right: 0;
+    height: 5px;
+    background: var(--teal);
+    border-radius: 3px;
+    animation: underline-draw 1.2s 1s ease both;
+    transform-origin: left;
+  }
+  @keyframes underline-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .hero-subtitle {
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    color: var(--muted);
+    font-weight: 300;
+    text-align: center;
+    max-width: 560px;
+    line-height: 1.65;
+    margin-top: 2rem;
+    animation: fadeUp 0.8s 0.25s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .btn-hero {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 1rem 2.2rem;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: -0.01em;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 4px 24px rgba(13,13,18,0.2);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(13,13,18,0.25); }
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid rgba(13,13,18,0.25);
+  }
+  .btn-outline:hover { transform: translateY(-3px); border-color: var(--ink); }
+
+  .arrow-icon {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+  .btn-primary:hover .arrow-icon { transform: translateX(4px); }
+
+  /* Floating letters */
+  .floating-letters {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .fl {
+    position: absolute;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: var(--ink);
+    opacity: 0.04;
+    animation: floatLetter linear infinite;
+    user-select: none;
+  }
+
+  @keyframes floatLetter {
+    0% { transform: translateY(110vh) rotate(0deg); opacity:0; }
+    5% { opacity:0.04; }
+    95% { opacity:0.04; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity:0; }
+  }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fadeUp 0.8s 0.8s ease both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--teal), transparent);
+    animation: scroll-pulse 1.5s ease-in-out infinite;
+    transform-origin: top;
+  }
+  @keyframes scroll-pulse {
+    0%,100% { transform: scaleY(0); opacity:0; }
+    50% { transform: scaleY(1); opacity:1; }
+  }
+
+  /* SECTION BASE */
+  section {
+    padding: 7rem 2rem;
+    position: relative;
+  }
+  .section-inner { max-width: 1080px; margin: 0 auto; }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+  .section-tag::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1.5px;
+    background: currentColor;
+  }
+
+  .section-heading {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.2rem;
+  }
+  .section-lead {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 560px;
+  }
+
+  /* WHAT IS DYSGRAPHIA */
+  .dysgraphia-section {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .dysgraphia-section .section-tag { color: var(--teal-mid); }
+  .dysgraphia-section .section-heading { color: var(--paper); }
+  .dysgraphia-section .section-lead { color: rgba(248,245,239,0.6); }
+
+  .dysgraphia-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+
+  .dysgraphia-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .fact-item {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    padding: 1.5rem;
+    background: rgba(248,245,239,0.05);
+    border: 1px solid rgba(248,245,239,0.08);
+    border-radius: 16px;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .fact-item:hover { background: rgba(248,245,239,0.08); transform: translateX(6px); }
+  .fact-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .fact-icon.teal { background: rgba(26,140,122,0.25); }
+  .fact-icon.coral { background: rgba(232,96,74,0.2); }
+  .fact-icon.gold { background: rgba(196,154,46,0.2); }
+  .fact-icon.purple { background: rgba(91,79,207,0.2); }
+  .fact-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 0.3rem; }
+  .fact-body { font-size: 0.88rem; color: rgba(248,245,239,0.55); line-height: 1.6; }
+
+  /* Handwriting viz */
+  .handwriting-viz {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .writing-sample {
+    background: rgba(248,245,239,0.04);
+    border: 1px solid rgba(248,245,239,0.1);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .writing-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .writing-label .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+  .dot.green { background: #4ecb71; }
+  .dot.red { background: var(--coral); }
+  .writing-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .writing-line {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(248,245,239,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .writing-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; height: 100%;
+    background: var(--teal-mid);
+    border-radius: 2px;
+    animation: draw-line 2s ease both;
+  }
+  .writing-line.irregular::after {
+    background: var(--coral);
+    width: var(--w, 70%);
+    clip-path: polygon(0 0, 100% 35%, 100% 65%, 0 100%);
+  }
+  .writing-line:nth-child(1) { --w: 90%; }
+  .writing-line:nth-child(2) { --w: 60%; }
+  .writing-line:nth-child(3) { --w: 80%; }
+  @keyframes draw-line {
+    from { width: 0; }
+    to { width: var(--w, 85%); }
+  }
+  .wl1::after { --w: 88%; animation-delay: 0.2s; }
+  .wl2::after { --w: 75%; animation-delay: 0.4s; }
+  .wl3::after { --w: 92%; animation-delay: 0.6s; }
+  .wl4::after { --w: 65%; animation-delay: 0s; }
+  .wl5::after { --w: 42%; animation-delay: 0.3s; }
+  .wl6::after { --w: 78%; animation-delay: 0.1s; }
+
+  .stat-overlay {
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: rgba(248,245,239,0.06);
+  }
+
+  /* TYPES SECTION */
+  .types-section { background: var(--cream); }
+
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .type-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: transform 0.35s cubic-bezier(.16,1,.3,1), box-shadow 0.35s;
+  }
+  .type-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.35s;
+    border-radius: 20px;
+  }
+  .type-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(13,13,18,0.1); }
+  .type-card:hover::before { opacity: 1; }
+
+  .type-card.card-motor::before { background: linear-gradient(135deg, rgba(26,140,122,0.05), transparent); }
+  .type-card.card-spatial::before { background: linear-gradient(135deg, rgba(232,96,74,0.05), transparent); }
+  .type-card.card-phonological::before { background: linear-gradient(135deg, rgba(91,79,207,0.05), transparent); }
+  .type-card.card-lexical::before { background: linear-gradient(135deg, rgba(196,154,46,0.05), transparent); }
+  .type-card.card-mixed::before { background: linear-gradient(135deg, rgba(45,189,166,0.05), transparent); }
+  .type-card.card-visual::before { background: linear-gradient(135deg, rgba(232,96,74,0.08), transparent); }
+
+  .type-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 1rem;
+    opacity: 0.07;
+    color: var(--ink);
+  }
+  .type-icon-wrap {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+    font-size: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .card-motor .type-icon-wrap { background: var(--teal-light); }
+  .card-spatial .type-icon-wrap { background: var(--coral-light); }
+  .card-phonological .type-icon-wrap { background: var(--purple-light); }
+  .card-lexical .type-icon-wrap { background: var(--gold-light); }
+  .card-mixed .type-icon-wrap { background: #e6faf8; }
+  .card-visual .type-icon-wrap { background: #fef3f0; }
+
+  .type-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    position: relative; z-index: 1;
+  }
+  .type-desc {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.65;
+    position: relative; z-index: 1;
+  }
+  .type-tag {
+    display: inline-block;
+    margin-top: 1.2rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    position: relative; z-index: 1;
+  }
+  .card-motor .type-tag { background: var(--teal-light); color: var(--teal); }
+  .card-spatial .type-tag { background: var(--coral-light); color: var(--coral); }
+  .card-phonological .type-tag { background: var(--purple-light); color: var(--purple); }
+  .card-lexical .type-tag { background: var(--gold-light); color: var(--gold); }
+  .card-mixed .type-tag { background: #e6faf8; color: var(--teal-mid); }
+  .card-visual .type-tag { background: #fef3f0; color: var(--coral); }
+
+  /* PHOTO SECTION */
+  .photos-section {
+    padding: 5rem 2rem;
+    background: var(--paper);
+  }
+  .photos-scroller {
+    display: flex;
+    gap: 1.2rem;
+    overflow-x: auto;
+    padding: 1rem 0 2rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin-top: 3rem;
+  }
+  .photos-scroller::-webkit-scrollbar { display: none; }
+
+  .photo-card {
+    flex-shrink: 0;
+    width: 320px;
+    height: 220px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .photo-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .photo-card:hover img { transform: scale(1.06); }
+  .photo-caption {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 1rem 1.2rem;
+    background: linear-gradient(transparent, rgba(13,13,18,0.75));
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  /* SVG photo placeholders with illustration */
+  .photo-illus {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    background: var(--paper);
+    padding: 7rem 2rem;
+  }
+  .cta-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+  }
+  .cta-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(26,140,122,0.12), transparent 70%);
+    pointer-events: none;
+    animation: cta-pulse 4s ease-in-out infinite;
+  }
+  @keyframes cta-pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50% { transform: translate(-50%,-50%) scale(1.15); }
+  }
+
+  .cta-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .cta-heading {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.0;
+    letter-spacing: -0.04em;
+    margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+  }
+  .cta-heading em {
+    font-style: normal;
+    color: var(--teal);
+    position: relative;
+  }
+  .cta-heading em::after {
+    content: '';
+    position: absolute;
+    bottom: 2px; left: 0; right: 0;
+    height: 4px;
+    background: var(--teal);
+    opacity: 0.3;
+    border-radius: 2px;
+  }
+  .cta-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.65;
+    margin-bottom: 3rem;
+    position: relative; z-index: 1;
+  }
+
+  /* THE BIG TEST BUTTON */
+  .test-btn-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .btn-test {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: white;
+    background: var(--teal);
+    border: none;
+    padding: 1.3rem 3.5rem;
+    border-radius: 100px;
+    cursor: pointer;
+    letter-spacing: -0.02em;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(.16,1,.3,1), box-shadow 0.3s;
+    box-shadow: 0 6px 40px rgba(26,140,122,0.35), 0 0 0 0 rgba(26,140,122,0.3);
+    animation: btn-appear 0.8s cubic-bezier(.16,1,.3,1) both, btn-breathe 3s 2s ease-in-out infinite;
+  }
+  .btn-test::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.12);
+    border-radius: 100px;
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+  .btn-test:hover::before { transform: translateX(100%); }
+  .btn-test:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 16px 56px rgba(26,140,122,0.4), 0 0 0 8px rgba(26,140,122,0.08);
+    animation-play-state: paused;
+  }
+  .btn-test:active { transform: scale(0.97); }
+
+  @keyframes btn-appear {
+    from { opacity:0; transform: translateY(20px) scale(0.95); }
+    to { opacity:1; transform: translateY(0) scale(1); }
+  }
+  @keyframes btn-breathe {
+    0%,100% { box-shadow: 0 6px 40px rgba(26,140,122,0.35), 0 0 0 0 rgba(26,140,122,0.3); }
+    50% { box-shadow: 0 8px 50px rgba(26,140,122,0.4), 0 0 0 16px rgba(26,140,122,0); }
+  }
+
+  .btn-test-icon {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: transform 0.3s;
+  }
+  .btn-test:hover .btn-test-icon { transform: rotate(15deg) scale(1.1); }
+
+  .btn-test-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* ORBITING RINGS around CTA */
+  .orbit-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(26,140,122,0.12);
+    pointer-events: none;
+    animation: orbit-spin linear infinite;
+  }
+  .or1 { width: 200px; height: 200px; animation-duration: 12s; }
+  .or2 { width: 280px; height: 280px; animation-duration: 20s; animation-direction: reverse; border-style: dashed; }
+  .or3 { width: 360px; height: 360px; animation-duration: 30s; }
+  @keyframes orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .orbit-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    top: -4px; left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* STATS STRIP */
+  .stats-strip {
+    background: var(--teal);
+    padding: 3rem 2rem;
+  }
+  .stats-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    text-align: center;
+  }
+  .stat-block {}
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.65);
+    margin-top: 0.4rem;
+    font-weight: 400;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(248,245,239,0.45);
+    padding: 3rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  footer .logo { color: var(--paper); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; }
+  footer .logo span { color: var(--teal-mid); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(30px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal.visible { opacity:1; transform: translateY(0); }
+  .reveal-d1 { transition-delay: 0.1s; }
+  .reveal-d2 { transition-delay: 0.2s; }
+  .reveal-d3 { transition-delay: 0.3s; }
+  .reveal-d4 { transition-delay: 0.4s; }
+  .reveal-d5 { transition-delay: 0.5s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .dysgraphia-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .types-grid { grid-template-columns: 1fr 1fr; }
+    .stats-inner { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+  @media (max-width: 580px) {
+    .types-grid { grid-template-columns: 1fr; }
+    .stats-inner { grid-template-columns: 1fr 1fr; }
+    .or2, .or3 { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AI<span>graphia</span></div>
+  <ul class="nav-links">
+    <li><a href="#what">What is Dysgraphia</a></li>
+    <li><a href="#types">Types</a></li>
+    <li><a href="#test">Take the Test</a></li>
+    <li><a href="dashboard.html" class="nav-cta">Login</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="floating-letters" id="floatingLetters"></div>
+
+  
+
+  <h1 class="hero-title">
+    <span class="ai">AI</span>graphia
+  </h1>
+
+  <p class="hero-subtitle">
+    A platform for AI-powered handwriting analysis designed to detect dysgraphia patterns early.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#test" class="btn-hero btn-primary">Start Free Test <span class="arrow-icon">→</span></a>
+    <a href="#what" class="btn-hero btn-outline">Learn More</a>
+  </div>
+
+  
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-block reveal reveal-d1">
+      <div class="stat-val" data-count="15">0%</div>
+      <div class="stat-label">of school-age children affected</div>
+    </div>
+    <div class="stat-block reveal reveal-d2">
+      <div class="stat-val" data-count="94">0%</div>
+      <div class="stat-label">detection accuracy</div>
+    </div>
+    <div class="stat-block reveal reveal-d3">
+      <div class="stat-val" data-count="3">0s</div>
+      <div class="stat-label">seconds to analyze a sample</div>
+    </div>
+    <div class="stat-block reveal reveal-d4">
+      <div class="stat-val" data-count="12000">0</div>
+      <div class="stat-label">assessments completed</div>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT IS DYSGRAPHIA -->
+<section class="dysgraphia-section" id="what">
+  <div class="section-inner">
+    <div class="section-tag reveal">About the condition</div>
+    <h2 class="section-heading reveal reveal-d1">What is<br>Dysgraphia?</h2>
+    <p class="section-lead reveal reveal-d2">A neurological learning disability that affects writing ability — including handwriting, spelling, and the ability to put thoughts on paper.</p>
+
+    <div class="dysgraphia-grid">
+      <div class="dysgraphia-facts">
+        <div class="fact-item reveal reveal-d1">
+          <div class="fact-icon teal">🧠</div>
+          <div>
+            <div class="fact-title">Neurological Origin</div>
+            <div class="fact-body">Dysgraphia stems from neurological differences affecting the brain's processing of written language and fine motor coordination.</div>
+          </div>
+        </div>
+        <div class="fact-item reveal reveal-d2">
+          <div class="fact-icon coral">✏️</div>
+          <div>
+            <div class="fact-title">Not About Intelligence</div>
+            <div class="fact-body">Children with dysgraphia often have average or above-average intelligence. The challenge is specifically with written expression, not cognitive ability.</div>
+          </div>
+        </div>
+        <div class="fact-item reveal reveal-d3">
+          <div class="fact-icon gold">📊</div>
+          <div>
+            <div class="fact-title">Early Detection Matters</div>
+            <div class="fact-body">Identifying dysgraphia early — ideally before age 7 — allows targeted interventions that significantly improve writing outcomes over time.</div>
+          </div>
+        </div>
+        <div class="fact-item reveal reveal-d4">
+          <div class="fact-icon purple">💡</div>
+          <div>
+            <div class="fact-title">Highly Treatable</div>
+            <div class="fact-body">With the right support — occupational therapy, specialized instruction, and assistive technology — individuals with dysgraphia can thrive academically.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="handwriting-viz reveal reveal-d2">
+        <div class="writing-sample">
+          <div class="stat-overlay">A</div>
+          <div class="writing-label"><span class="dot green"></span>Typical handwriting pattern</div>
+          <div class="writing-lines">
+            <div class="writing-line wl1"></div>
+            <div class="writing-line wl2"></div>
+            <div class="writing-line wl3"></div>
+          </div>
+        </div>
+        <div class="writing-sample">
+          <div class="stat-overlay">B</div>
+          <div class="writing-label"><span class="dot red"></span>Dysgraphia indicator pattern</div>
+          <div class="writing-lines">
+            <div class="writing-line irregular wl4"></div>
+            <div class="writing-line irregular wl5"></div>
+            <div class="writing-line irregular wl6"></div>
+          </div>
+        </div>
+
+        <!-- SVG illustration of handwriting comparison -->
+        <div style="background:rgba(248,245,239,0.04); border:1px solid rgba(248,245,239,0.08); border-radius:16px; padding:1.5rem 2rem;">
+          <div class="writing-label" style="margin-bottom:1.2rem;"><span style="width:7px;height:7px;border-radius:50%;background:rgba(248,245,239,0.3);display:inline-block;"></span>Common visual signs</div>
+          <svg viewBox="0 0 340 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- Uneven spacing illustration -->
+            <text x="0" y="20" font-family="'Syne',sans-serif" font-size="13" fill="rgba(248,245,239,0.4)" font-weight="600">Irregular letter spacing</text>
+            <text x="0" y="55" font-family="Georgia,serif" font-size="22" fill="rgba(248,245,239,0.85)" letter-spacing="0">h</text>
+            <text x="18" y="48" font-family="Georgia,serif" font-size="22" fill="rgba(248,245,239,0.85)">e</text>
+            <text x="40" y="60" font-family="Georgia,serif" font-size="22" fill="rgba(248,245,239,0.85)">l</text>
+            <text x="48" y="52" font-family="Georgia,serif" font-size="22" fill="rgba(248,245,239,0.85)">l</text>
+            <text x="64" y="56" font-family="Georgia,serif" font-size="22" fill="rgba(248,245,239,0.85)">o</text>
+
+            <line x1="0" y1="70" x2="340" y2="70" stroke="rgba(248,245,239,0.1)" stroke-width="1"/>
+
+            <text x="0" y="90" font-family="'Syne',sans-serif" font-size="13" fill="rgba(248,245,239,0.4)" font-weight="600">Mixed letter sizing</text>
+            <text x="0" y="122" font-family="Georgia,serif" font-size="28" fill="rgba(45,189,166,0.9)">W</text>
+            <text x="24" y="118" font-family="Georgia,serif" font-size="17" fill="rgba(248,245,239,0.7)">o</text>
+            <text x="40" y="125" font-family="Georgia,serif" font-size="32" fill="rgba(255, 1, 143, 0.9)">R</text>
+            <text x="62" y="115" font-family="Georgia,serif" font-size="15" fill="rgba(248,245,239,0.7)">d</text>
+            <text x="78" y="126" font-family="Georgia,serif" font-size="30" fill="rgba(45,189,166,0.9)">S</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO GALLERY -->
+<section class="photos-section" id="gallery">
+  <div class="section-inner">
+    <div class="section-tag reveal">Visual context</div>
+    <h2 class="section-heading reveal reveal-d1">Dysgraphia<br>in real life</h2>
+  </div>
+  <div class="photos-scroller reveal reveal-d2">
+
+    <!-- Illustrated photo cards (using SVG backgrounds since no external images) -->
+    <div class="photo-card" style="background: #d4f0eb;">
+      <svg viewBox="0 0 320 220" width="320" height="220" xmlns="http://www.w3.org/2000/svg">
+        <!-- Child writing illustration -->
+        <rect width="320" height="220" fill="#d4f0eb"/>
+        <!-- desk -->
+        <rect x="20" y="150" width="280" height="12" rx="4" fill="#8ec5bc"/>
+        <!-- paper -->
+        <rect x="100" y="90" width="130" height="65" rx="6" fill="white" opacity="0.85"/>
+        <!-- lines on paper -->
+        <line x1="112" y1="108" x2="218" y2="108" stroke="#ccc" stroke-width="1.2"/>
+        <line x1="112" y1="120" x2="200" y2="120" stroke="#ccc" stroke-width="1.2"/>
+        <line x1="112" y1="132" x2="210" y2="132" stroke="#ccc" stroke-width="1.2"/>
+        <!-- pencil -->
+        <rect x="195" y="78" width="7" height="50" rx="2" fill="#f5c84a" transform="rotate(-20,198,100)"/>
+        <polygon points="195,128 202,128 198,140" fill="#e8b04a" transform="rotate(-20,198,100)"/>
+        <!-- child silhouette (simple) -->
+        <circle cx="80" cy="95" r="20" fill="#f4a98a"/>
+        <rect x="60" y="115" width="40" height="42" rx="10" fill="#6bbfb5"/>
+        <!-- arm reaching to paper -->
+        <path d="M90 130 Q120 125 195 115" stroke="#f4a98a" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <!-- Text -->
+        <text x="20" y="200" font-family="'DM Sans',sans-serif" font-size="11" fill="#1a8c7a" font-weight="500">Child writing at desk</text>
+      </svg>
+      <div class="photo-caption">Early detection in classroom settings</div>
+    </div>
+
+    <div class="photo-card" style="background: #fde8e3;">
+      <svg viewBox="0 0 320 220" width="320" height="220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="220" fill="#fde8e3"/>
+        <!-- handwriting samples side by side -->
+        <rect x="20" y="30" width="130" height="150" rx="8" fill="white" opacity="0.8"/>
+        <rect x="165" y="30" width="130" height="150" rx="8" fill="white" opacity="0.8"/>
+        <!-- typical lines -->
+        <line x1="32" y1="65" x2="138" y2="65" stroke="#ccc" stroke-width="1"/>
+        <line x1="32" y1="82" x2="138" y2="82" stroke="#ccc" stroke-width="1"/>
+        <line x1="32" y1="99" x2="138" y2="99" stroke="#ccc" stroke-width="1"/>
+        <line x1="32" y1="116" x2="138" y2="116" stroke="#ccc" stroke-width="1"/>
+        <!-- neat text simulation -->
+        <text x="32" y="77" font-family="Georgia,serif" font-size="14" fill="#444">The cat sat on</text>
+        <text x="32" y="94" font-family="Georgia,serif" font-size="14" fill="#444">the warm mat</text>
+        <text x="32" y="111" font-family="Georgia,serif" font-size="14" fill="#444">and slept well.</text>
+        <text x="32" y="45" font-family="'DM Sans',sans-serif" font-size="10" fill="#1a8c7a" font-weight="600">TYPICAL</text>
+        <!-- irregular text simulation -->
+        <text x="177" y="45" font-family="'DM Sans',sans-serif" font-size="10" fill="#e8604a" font-weight="600">DYSGRAPHIA</text>
+        <text x="177" y="72" font-family="Georgia,serif" font-size="11" fill="#555" transform="rotate(-3,177,72)">The caT</text>
+        <text x="181" y="92" font-family="Georgia,serif" font-size="16" fill="#555">saT on</text>
+        <text x="177" y="112" font-family="Georgia,serif" font-size="10" fill="#555" transform="rotate(4,177,112)">thE warm mat</text>
+        <text x="177" y="132" font-family="Georgia,serif" font-size="14" fill="#555">AnD</text>
+        <!-- arrow between -->
+        <text x="143" y="105" font-size="20" fill="#ccc">↔</text>
+      </svg>
+      <div class="photo-caption">Comparing typical vs. affected writing samples</div>
+    </div>
+
+    <div class="photo-card" style="background: #efedfc;">
+      <svg viewBox="0 0 320 220" width="320" height="220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="220" fill="#efedfc"/>
+        <!-- Brain scan / neural viz -->
+        <ellipse cx="160" cy="95" rx="80" ry="65" fill="none" stroke="#b0a8f0" stroke-width="2"/>
+        <ellipse cx="160" cy="95" rx="55" ry="45" fill="none" stroke="#9189e8" stroke-width="1.5"/>
+        <!-- neural connections -->
+        <circle cx="120" cy="75" r="5" fill="#7c6fd4"/>
+        <circle cx="160" cy="55" r="5" fill="#7c6fd4"/>
+        <circle cx="200" cy="70" r="5" fill="#7c6fd4"/>
+        <circle cx="210" cy="110" r="5" fill="#7c6fd4"/>
+        <circle cx="160" cy="130" r="5" fill="#7c6fd4"/>
+        <circle cx="115" cy="115" r="5" fill="#7c6fd4"/>
+        <circle cx="160" cy="95" r="8" fill="#5b4fcf"/>
+        <!-- connections -->
+        <line x1="120" y1="75" x2="160" y2="55" stroke="#9189e8" stroke-width="1" opacity="0.7"/>
+        <line x1="160" y1="55" x2="200" y2="70" stroke="#9189e8" stroke-width="1" opacity="0.7"/>
+        <line x1="200" y1="70" x2="210" y2="110" stroke="#9189e8" stroke-width="1" opacity="0.7"/>
+        <line x1="210" y1="110" x2="160" y2="130" stroke="#9189e8" stroke-width="1" opacity="0.7"/>
+        <line x1="160" y1="130" x2="115" y2="115" stroke="#9189e8" stroke-width="1" opacity="0.7"/>
+        <line x1="115" y1="115" x2="120" y2="75" stroke="#9189e8" stroke-width="1" opacity="0.7"/>
+        <line x1="120" y1="75" x2="160" y2="95" stroke="#7c6fd4" stroke-width="1.5" opacity="0.6"/>
+        <line x1="160" y1="95" x2="200" y2="70" stroke="#7c6fd4" stroke-width="1.5" opacity="0.6"/>
+        <line x1="160" y1="95" x2="160" y2="130" stroke="#7c6fd4" stroke-width="1.5" opacity="0.6"/>
+        <text x="160" y="185" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="12" fill="#5b4fcf" font-weight="500">Neurological processing differences</text>
+      </svg>
+      <div class="photo-caption">The neurological basis of dysgraphia</div>
+    </div>
+
+    <div class="photo-card" style="background: #fdf6e3;">
+      <svg viewBox="0 0 320 220" width="320" height="220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="220" fill="#fdf6e3"/>
+        <!-- Tablet / AI analysis screen -->
+        <rect x="60" y="25" width="200" height="140" rx="12" fill="white" stroke="#e6d5a0" stroke-width="1.5"/>
+        <rect x="72" y="38" width="176" height="100" rx="6" fill="#f8f5ef"/>
+        <!-- Scanning animation indicator -->
+        <rect x="72" y="38" width="176" height="4" rx="2" fill="#c49a2e" opacity="0.6"/>
+        <!-- handwriting on screen -->
+        <text x="82" y="72" font-family="Georgia,serif" font-size="13" fill="#555">Hello World</text>
+        <text x="82" y="92" font-family="Georgia,serif" font-size="12" fill="#555" transform="rotate(-2,82,92)">The quick brown</text>
+        <text x="82" y="112" font-family="Georgia,serif" font-size="14" fill="#555">fox jumps over</text>
+        <!-- Analysis overlay -->
+        <rect x="72" y="38" width="176" height="100" rx="6" fill="rgba(196,154,46,0.05)"/>
+        <rect x="82" y="64" width="95" height="18" rx="3" fill="rgba(196,154,46,0.15)" stroke="#c49a2e" stroke-width="0.5"/>
+        <!-- AI badge -->
+        <rect x="200" y="52" width="36" height="16" rx="8" fill="#c49a2e" opacity="0.9"/>
+        <text x="218" y="64" text-anchor="middle" font-family="'Syne',sans-serif" font-size="9" fill="white" font-weight="700">AI</text>
+        <!-- bottom buttons -->
+        <rect x="72" y="150" width="80" height="18" rx="9" fill="#c49a2e"/>
+        <text x="112" y="163" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="9" fill="white" font-weight="500">Analyze</text>
+        <rect x="162" y="150" width="86" height="18" rx="9" fill="#f0ebe0"/>
+        <text x="205" y="163" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="9" fill="#888" font-weight="500">Upload photo</text>
+        <!-- tablet home bar -->
+        <rect x="140" y="173" width="40" height="4" rx="2" fill="#ddd"/>
+        <text x="160" y="205" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" fill="#c49a2e" font-weight="500">Real-time AI analysis interface</text>
+      </svg>
+      <div class="photo-caption">Our AI-powered analysis interface</div>
+    </div>
+
+    <div class="photo-card" style="background: #e6f5f2;">
+      <svg viewBox="0 0 320 220" width="320" height="220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="220" fill="#e6f5f2"/>
+        <!-- Teacher + student scene -->
+        <!-- Teacher -->
+        <circle cx="95" cy="75" r="22" fill="#f4a98a"/>
+        <rect x="70" y="97" width="50" height="50" rx="12" fill="#1a8c7a"/>
+        <!-- Student -->
+        <circle cx="210" cy="80" r="18" fill="#f9c5a0"/>
+        <rect x="188" y="98" width="44" height="45" rx="10" fill="#5b4fcf" opacity="0.8"/>
+        <!-- document between them -->
+        <rect x="130" y="95" width="65" height="80" rx="6" fill="white" opacity="0.9"/>
+        <line x1="140" y1="115" x2="185" y2="115" stroke="#ddd" stroke-width="1"/>
+        <line x1="140" y1="128" x2="185" y2="128" stroke="#ddd" stroke-width="1"/>
+        <line x1="140" y1="141" x2="175" y2="141" stroke="#ddd" stroke-width="1"/>
+        <text x="140" y="111" font-family="Georgia,serif" font-size="8" fill="#888">Report</text>
+        <!-- tick / checkmark -->
+        <circle cx="180" cy="165" r="12" fill="#1a8c7a"/>
+        <polyline points="174,165 178,170 187,158" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="160" y="200" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" fill="#1a8c7a" font-weight="500">Therapist & child sessions</text>
+      </svg>
+      <div class="photo-caption">Professional support and intervention</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TYPES OF DYSGRAPHIA -->
+<section class="types-section" id="types">
+  <div class="section-inner">
+    <div class="section-tag reveal">Classification</div>
+    <h2 class="section-heading reveal reveal-d1">Types of<br>Dysgraphia</h2>
+    <p class="section-lead reveal reveal-d2">Understanding which type affects someone is key to choosing the right support strategy.</p>
+
+    <div class="types-grid">
+      <div class="type-card card-motor reveal reveal-d1">
+        <div class="type-num">01</div>
+        
+        <div class="type-title">Dyslexic Dysgraphia</div>
+        <div class="type-desc">Spontaneous writing is illegible, but copied text and drawing may be near-normal. Spelling of unfamiliar words is often poor.</div>
+        <span class="type-tag">Most Common</span>
+      </div>
+
+      <div class="type-card card-spatial reveal reveal-d2">
+        <div class="type-num">02</div>
+        
+        <div class="type-title">Motor Dysgraphia</div>
+        <div class="type-desc">Poor fine motor skills cause illegible writing, both spontaneous and copied. Drawing skills may also be affected. Spelling is typically normal.</div>
+        <span class="type-tag">Fine Motor</span>
+      </div>
+
+      <div class="type-card card-phonological reveal reveal-d3">
+        <div class="type-num">03</div>
+        
+        <div class="type-title">Spatial Dysgraphia</div>
+        <div class="type-desc">Problems with understanding space — words run together or are placed oddly on the page. Spelling and motor skills may be unaffected.</div>
+        <span class="type-tag">Spatial Processing</span>
+      </div>
+
+      <div class="type-card card-lexical reveal reveal-d1">
+        <div class="type-num">04</div>
+        
+        <div class="type-title">Phonological Dysgraphia</div>
+        <div class="type-desc">Difficulty writing unfamiliar or non-words from dictation. Familiar words are written better. Strong spelling pattern dependency.</div>
+        <span class="type-tag">Phonological</span>
+      </div>
+
+      <div class="type-card card-mixed reveal reveal-d2">
+        <div class="type-num">05</div>
+        
+        <div class="type-title">Lexical Dysgraphia</div>
+        <div class="type-desc">Difficulty with irregular words that cannot be sounded out phonetically. Relies heavily on phonetic spelling strategies.</div>
+        <span class="type-tag">Lexical Processing</span>
+      </div>
+
+      <div class="type-card card-visual reveal reveal-d3">
+        <div class="type-num">06</div>
+       
+        <div class="type-title">Mixed Dysgraphia</div>
+        <div class="type-desc">A combination of two or more types. Comprehensive, multi-modal assessment is needed to identify the best interventions.</div>
+        <span class="type-tag">Complex</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / TEST SECTION -->
+<section class="cta-section" id="test">
+  <div class="cta-inner">
+    <div class="cta-glow"></div>
+    <div class="cta-eyebrow reveal">Free assessment </div>
+    <h2 class="cta-heading reveal reveal-d1">
+      Ready to discover<br>if it's <em>dysgraphia</em>?
+    </h2>
+    <p class="cta-sub reveal reveal-d2">
+      Upload a handwriting sample — our AI analyzes letter spacing, sizing, pressure patterns, and consistency in under 5 seconds. Get an instant, detailed report.
+    </p>
+
+    <div class="test-btn-wrap reveal reveal-d3">
+      <div class="orbit-wrap">
+        <div class="orbit-ring or1"><div class="orbit-dot"></div></div>
+        <div class="orbit-ring or2"></div>
+        <div class="orbit-ring or3"><div class="orbit-dot" style="top:auto;bottom:-4px;"></div></div>
+        <a href="dashboard.html" class="btn-test">
+          <span class="btn-test-icon"></span>
+          Take the Test Now
+          <span style="font-size:1.3rem;">→</span>
+        </a>
+      </div>
+      <p class="btn-test-hint">Free · Private · Results in seconds</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">AI<span>graphia</span></div>
+  <span>© 2025 AIgraphia. Built to help every child write their story.</span>
+  <span>Privacy · Terms · Contact</span>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a, button, .type-card, .fact-item').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px'; cursor.style.height = '20px';
+      ring.style.width = '60px'; ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px'; cursor.style.height = '12px';
+      ring.style.width = '40px'; ring.style.height = '40px';
+    });
+  });
+
+  // Floating letters
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('');
+  const container = document.getElementById('floatingLetters');
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'fl';
+    el.textContent = letters[Math.floor(Math.random() * letters.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.fontSize = (Math.random() * 80 + 40) + 'px';
+    el.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    el.style.animationDelay = (Math.random() * -20) + 's';
+    container.appendChild(el);
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => io.observe(el));
+
+  // Count up animation for stats
+  function countUp(el, target, suffix) {
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = (target >= 1000 ? Math.round(current).toLocaleString() : Math.round(current)) + suffix;
+      if (current >= target) clearInterval(timer);
+    }, 25);
+  }
+
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const raw = el.dataset.count;
+        const suffix = el.textContent.replace(/[0-9,]/g, '');
+        countUp(el, parseInt(raw), suffix);
+        statsObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-count]').forEach(el => statsObserver.observe(el));
+
+  // Smooth scroll for nav links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
